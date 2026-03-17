@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IWTA — I Will Try Always</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #f0f0f0;
+    --grey: #1a1a1a;
+    --mid: #2e2e2e;
+    --accent: #c8f542;
+    --accent2: #ff3b3b;
+    --text-dim: #888;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── CURSOR ── */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform .15s, opacity .15s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform .35s cubic-bezier(.23,1,.32,1), opacity .3s;
+    opacity: .6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 40px;
+    background: rgba(8,8,8,.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,.05);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: .25em;
+    color: var(--accent);
+    text-decoration: none;
+    position: relative;
+  }
+  .nav-logo::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width .4s;
+  }
+  .nav-logo:hover::after { width: 100%; }
+
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-size: .75rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--text-dim); text-decoration: none;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-right { display: flex; align-items: center; gap: 20px; }
+
+  .cart-btn {
+    background: var(--accent);
+    color: var(--black);
+    font-family: 'Space Mono', monospace;
+    font-size: .7rem; font-weight: 700;
+    letter-spacing: .15em; text-transform: uppercase;
+    border: none; padding: 10px 22px;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    transition: background .2s, transform .15s;
+  }
+  .cart-btn:hover { background: #fff; transform: scale(1.04); }
+
+  /* ── HERO ── */
+  .hero {
+    height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 70% 50%, rgba(200,245,66,.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 30%, rgba(255,59,59,.06) 0%, transparent 70%);
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift { from { transform: translateY(0); } to { transform: translateY(60px); } }
+
+  .hero-content {
+    text-align: center; position: relative; z-index: 2;
+    padding: 0 20px;
+  }
+
+  .hero-eyebrow {
+    font-size: .7rem; letter-spacing: .4em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 20px;
+    opacity: 0; animation: fadeUp .8s .3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 16vw, 14rem);
+    line-height: .9;
+    letter-spacing: -.02em;
+    opacity: 0; animation: fadeUp .9s .5s forwards;
+  }
+  .hero-title .accent { color: var(--accent); }
+  .hero-title .stroke {
+    -webkit-text-stroke: 1px var(--white);
+    color: transparent;
+  }
+
+  .hero-sub {
+    font-size: clamp(.75rem, 1.5vw, 1rem);
+    color: var(--text-dim);
+    letter-spacing: .1em;
+    margin-top: 24px;
+    opacity: 0; animation: fadeUp .8s .8s forwards;
+  }
+
+  .hero-cta {
+    display: inline-flex; gap: 16px; margin-top: 44px;
+    opacity: 0; animation: fadeUp .8s 1s forwards;
+  }
+  .btn-primary, .btn-secondary {
+    font-family: 'Space Mono', monospace;
+    font-size: .75rem; font-weight: 700;
+    letter-spacing: .15em; text-transform: uppercase;
+    text-decoration: none; padding: 16px 36px;
+    transition: all .25s;
+  }
+  .btn-primary {
+    background: var(--accent); color: var(--black);
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .btn-primary:hover { background: #fff; transform: translateY(-2px); }
+  .btn-secondary {
+    border: 1px solid rgba(255,255,255,.2); color: var(--white);
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; animation: fadeUp .8s 1.4s forwards;
+  }
+  .hero-scroll span { font-size: .6rem; letter-spacing: .3em; color: var(--text-dim); }
+  .scroll-line {
+    width: 1px; height: 50px; background: linear-gradient(var(--accent), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    overflow: hidden; border-top: 1px solid rgba(255,255,255,.07);
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    padding: 16px 0; background: var(--grey);
+  }
+  .marquee-track {
+    display: flex; gap: 0;
+    animation: marquee 20s linear infinite;
+    width: max-content;
+  }
+  .marquee-track span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem; letter-spacing: .3em;
+    color: var(--text-dim); padding: 0 28px;
+  }
+  .marquee-track span.hi { color: var(--accent); }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ── SECTION TITLE ── */
+  .section { padding: 100px 40px; }
+  .section-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 60px;
+    border-bottom: 1px solid rgba(255,255,255,.07); padding-bottom: 28px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    letter-spacing: .05em; line-height: 1;
+  }
+  .section-title .line2 { color: var(--accent); display: block; }
+  .section-num {
+    font-size: .7rem; letter-spacing: .3em; color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .view-all {
+    font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--text-dim); text-decoration: none;
+    border-bottom: 1px solid var(--text-dim); padding-bottom: 2px;
+    transition: color .2s, border-color .2s;
+  }
+  .view-all:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ── PRODUCTS GRID ── */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2px;
+  }
+
+  .product-card {
+    position: relative; overflow: hidden; background: var(--grey);
+    cursor: pointer;
+    transition: transform .3s;
+  }
+  .product-card:hover { transform: scale(1.01); z-index: 2; }
+
+  .product-img {
+    width: 100%; aspect-ratio: 3/4; object-fit: cover;
+    display: block;
+    filter: grayscale(20%);
+    transition: filter .4s, transform .5s;
+  }
+  .product-card:hover .product-img {
+    filter: grayscale(0%);
+    transform: scale(1.05);
+  }
+
+  .product-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(transparent 40%, rgba(8,8,8,.95) 100%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 24px;
+    transition: opacity .3s;
+  }
+
+  .product-tag {
+    position: absolute; top: 16px; left: 16px;
+    background: var(--accent); color: var(--black);
+    font-size: .6rem; font-weight: 700; letter-spacing: .15em;
+    padding: 5px 12px; text-transform: uppercase;
+  }
+
+  .product-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 800;
+    letter-spacing: .05em; margin-bottom: 4px;
+  }
+  .product-brand { font-size: .65rem; letter-spacing: .2em; color: var(--text-dim); margin-bottom: 12px; }
+  .product-price { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+  .product-price .original { font-size: .8rem; color: var(--text-dim); text-decoration: line-through; margin-right: 8px; }
+
+  .product-add {
+    position: absolute; top: 16px; right: 16px;
+    width: 38px; height: 38px;
+    background: rgba(8,8,8,.8); border: 1px solid rgba(255,255,255,.15);
+    color: var(--white); font-size: 1.3rem;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transform: translateY(-10px); opacity: 0;
+    transition: all .3s; backdrop-filter: blur(6px);
+  }
+  .product-card:hover .product-add { transform: translateY(0); opacity: 1; }
+  .product-add:hover { background: var(--accent); color: var(--black); border-color: var(--accent); }
+
+  /* ── PLACEHOLDER IMAGES ── */
+  .img-placeholder {
+    width: 100%; aspect-ratio: 3/4;
+    background: var(--mid);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue'; font-size: 1.5rem; color: rgba(255,255,255,.1);
+    letter-spacing: .2em;
+    position: relative; overflow: hidden;
+  }
+  .img-placeholder::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(200,245,66,.05), transparent 60%);
+  }
+
+  /* featured items get emoji icons */
+  .placeholder-hoodie::after   { content: '🧥'; font-size: 4rem; }
+  .placeholder-tshirt::after   { content: '👕'; font-size: 4rem; }
+  .placeholder-shoes::after    { content: '👟'; font-size: 4rem; }
+  .placeholder-glasses::after  { content: '🕶️'; font-size: 4rem; }
+  .placeholder-sticker::after  { content: '🏷️'; font-size: 4rem; }
+  .placeholder-pink::after     { content: '🧥'; font-size: 4rem; }
+
+  /* ── BANNER ── */
+  .banner {
+    margin: 0 40px;
+    background: var(--grey);
+    border: 1px solid rgba(200,245,66,.15);
+    display: grid; grid-template-columns: 1fr 1fr;
+    overflow: hidden; position: relative;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+  .banner-text {
+    padding: 70px 60px; display: flex; flex-direction: column; justify-content: center; gap: 20px;
+  }
+  .banner-label { font-size: .65rem; letter-spacing: .4em; color: var(--accent); text-transform: uppercase; }
+  .banner-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: .95; letter-spacing: .03em;
+  }
+  .banner-title em { color: var(--accent); font-style: normal; }
+  .banner-desc { color: var(--text-dim); font-size: .8rem; line-height: 1.8; max-width: 380px; }
+  .banner-img-side {
+    position: relative; overflow: hidden;
+    min-height: 400px;
+    background: linear-gradient(135deg, #1a1a1a, #111);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8rem;
+  }
+  .banner-img-side::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, var(--grey), transparent 40%);
+    z-index: 1;
+  }
+  .banner-img-side span { position: relative; z-index: 2; }
+
+  /* ── INFO STRIP ── */
+  .info-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid rgba(255,255,255,.07);
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    margin: 60px 0;
+  }
+  .info-item {
+    padding: 40px; border-right: 1px solid rgba(255,255,255,.07);
+    display: flex; gap: 20px; align-items: flex-start;
+  }
+  .info-item:last-child { border-right: none; }
+  .info-icon { font-size: 1.8rem; flex-shrink: 0; }
+  .info-item h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: .9rem; font-weight: 800; letter-spacing: .05em;
+    margin-bottom: 6px;
+  }
+  .info-item p { font-size: .7rem; color: var(--text-dim); line-height: 1.7; }
+
+  /* ── PAYMENT / FOOTER ── */
+  footer {
+    background: var(--grey);
+    border-top: 1px solid rgba(255,255,255,.07);
+    padding: 60px 40px 30px;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 60px;
+    margin-bottom: 50px;
+  }
+  .footer-brand-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem; letter-spacing: .2em; color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .footer-desc { font-size: .75rem; color: var(--text-dim); line-height: 1.9; max-width: 300px; }
+  .footer-col h5 {
+    font-size: .65rem; letter-spacing: .3em; color: var(--text-dim);
+    text-transform: uppercase; margin-bottom: 20px;
+    padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.07);
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col a { font-size: .75rem; color: rgba(255,255,255,.6); text-decoration: none; transition: color .2s; }
+  .footer-col a:hover { color: var(--accent); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 24px; border-top: 1px solid rgba(255,255,255,.05);
+    font-size: .65rem; color: var(--text-dim); letter-spacing: .1em;
+  }
+  .pay-icons { display: flex; gap: 10px; align-items: center; }
+  .pay-tag {
+    padding: 5px 12px; border: 1px solid rgba(255,255,255,.1);
+    font-size: .6rem; letter-spacing: .1em;
+    color: rgba(255,255,255,.4);
+  }
+  .social-row { display: flex; gap: 12px; margin-top: 20px; }
+  .social-btn {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .9rem; text-decoration: none;
+    transition: border-color .2s, background .2s;
+  }
+  .social-btn:hover { border-color: var(--accent); background: rgba(200,245,66,.1); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,.85); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--grey);
+    width: min(600px, 90vw);
+    padding: 48px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    transform: translateY(30px); transition: transform .35s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close {
+    position: absolute; top: 20px; right: 20px;
+    background: none; border: none; color: var(--text-dim);
+    font-size: 1.5rem; cursor: pointer; transition: color .2s;
+  }
+  .modal-close:hover { color: var(--accent); }
+  .modal-product-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem; letter-spacing: .05em; margin-bottom: 6px;
+  }
+  .modal-price { font-size: 1.5rem; color: var(--accent); font-weight: 700; margin-bottom: 24px; }
+  .modal-sizes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .size-btn {
+    padding: 10px 18px; border: 1px solid rgba(255,255,255,.15);
+    background: none; color: var(--white);
+    font-family: 'Space Mono', monospace; font-size: .7rem;
+    cursor: pointer; transition: all .2s;
+  }
+  .size-btn:hover, .size-btn.active { background: var(--accent); color: var(--black); border-color: var(--accent); }
+  .modal-buy {
+    width: 100%; padding: 18px;
+    background: var(--accent); color: var(--black);
+    font-family: 'Space Mono', monospace; font-weight: 700;
+    font-size: .8rem; letter-spacing: .2em; text-transform: uppercase;
+    border: none; cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    transition: background .2s;
+  }
+  .modal-buy:hover { background: #fff; }
+  .modal-note { font-size: .65rem; color: var(--text-dim); margin-top: 12px; line-height: 1.7; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 40px; right: 40px; z-index: 300;
+    background: var(--accent); color: var(--black);
+    font-family: 'Space Mono', monospace; font-size: .75rem; font-weight: 700;
+    padding: 16px 28px;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    transform: translateY(80px); opacity: 0;
+    transition: all .4s cubic-bezier(.23,1,.32,1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 18px 20px; }
+    .nav-links { display: none; }
+    .section { padding: 70px 20px; }
+    .banner { margin: 0 20px; grid-template-columns: 1fr; }
+    .banner-img-side { min-height: 200px; }
+    .info-strip { grid-template-columns: 1fr; }
+    .info-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,.07); }
+    .footer-top { grid-template-columns: 1fr; gap: 40px; }
+    .footer-bottom { flex-direction: column; gap: 16px; }
+    .banner-text { padding: 40px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">IWTA</a>
+  <ul class="nav-links">
+    <li><a href="#produtos">Produtos</a></li>
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="openCart()">🛒 Carrinho (<span id="cartCount">0</span>)</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Streetwear — Paraty, RJ</p>
+    <h1 class="hero-title">
+      <span class="stroke">I WILL</span><br>
+      <span class="accent">TRY</span><br>
+      <span>ALWAYS</span>
+    </h1>
+    <p class="hero-sub">Pronta entrega & encomenda · Pix ou cartão até 12x</p>
+    <div class="hero-cta">
+      <a href="#produtos" class="btn-primary">Ver Produtos</a>
+      <a href="https://beacons.ai/iwilltryalways" target="_blank" class="btn-secondary">Ver Catálogo</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>IWTA</span><span class="hi">★</span>
+    <span>I WILL TRY ALWAYS</span><span class="hi">★</span>
+    <span>HELLSTAR</span><span class="hi">★</span>
+    <span>BALENCIAGA</span><span class="hi">★</span>
+    <span>PRONTA ENTREGA</span><span class="hi">★</span>
+    <span>PIX OU CARTÃO</span><span class="hi">★</span>
+    <span>STREETWEAR</span><span class="hi">★</span>
+    <span>ENVIO RÁPIDO</span><span class="hi">★</span>
+    <!-- repeat for seamless -->
+    <span>IWTA</span><span class="hi">★</span>
+    <span>I WILL TRY ALWAYS</span><span class="hi">★</span>
+    <span>HELLSTAR</span><span class="hi">★</span>
+    <span>BALENCIAGA</span><span class="hi">★</span>
+    <span>PRONTA ENTREGA</span><span class="hi">★</span>
+    <span>PIX OU CARTÃO</span><span class="hi">★</span>
+    <span>STREETWEAR</span><span class="hi">★</span>
+    <span>ENVIO RÁPIDO</span><span class="hi">★</span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="section" id="produtos">
+  <div class="section-header">
+    <div>
+      <p class="section-num">01 —</p>
+      <h2 class="section-title">Pronta<span class="line2">Entrega</span></h2>
+    </div>
+    <a href="https://beacons.ai/iwilltryalways" target="_blank" class="view-all">Ver tudo →</a>
+  </div>
+
+  <div class="products-grid" id="productGrid"></div>
+</section>
+
+<!-- BANNER -->
+<div class="banner" id="sobre">
+  <div class="banner-text">
+    <span class="banner-label">Sobre a Loja</span>
+    <h3 class="banner-title">Moda que<br><em>não para</em></h3>
+    <p class="banner-desc">
+      A IWTA nasceu pra quem nunca desiste de se vestir bem. Trazemos peças premium —
+      Hellstar, Balenciaga e muito mais — direto pra você, em Paraty.
+      Envio nacional, sem burocracia.
+    </p>
+    <a href="https://www.instagram.com/iwilltryalways" target="_blank" class="btn-primary" style="align-self:flex-start; margin-top:12px;">
+      Ver Instagram
+    </a>
+  </div>
+  <div class="banner-img-side">
+    <span>🧥</span>
+  </div>
+</div>
+
+<!-- INFO STRIP -->
+<div class="info-strip">
+  <div class="info-item">
+    <span class="info-icon">📦</span>
+    <div>
+      <h4>Pronta Entrega</h4>
+      <p>Peças disponíveis para envio imediato. Também trabalhamos com encomenda personalizada.</p>
+    </div>
+  </div>
+  <div class="info-item">
+    <span class="info-icon">💳</span>
+    <div>
+      <h4>Pix ou Cartão até 12x</h4>
+      <p>Pagamento facilitado para você não perder nenhuma peça.</p>
+    </div>
+  </div>
+  <div class="info-item">
+    <span class="info-icon">📸</span>
+    <div>
+      <h4>Feedback Real</h4>
+      <p>Avaliações verdadeiras de clientes. Veja os destaques no nosso Instagram.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="contato">
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">IWTA</div>
+      <p class="footer-desc">
+        I Will Try Always — streetwear premium com entrega rápida.<br>
+        Paraty, RJ · Envio para todo o Brasil.
+      </p>
+      <div class="social-row">
+        <a href="https://www.instagram.com/iwilltryalways" target="_blank" class="social-btn">📸</a>
+        <a href="https://beacons.ai/iwilltryalways" target="_blank" class="social-btn">🔗</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Navegação</h5>
+      <ul>
+        <li><a href="#produtos">Produtos</a></li>
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="https://www.instagram.com/iwilltryalways" target="_blank">Instagram</a></li>
+        <li><a href="https://beacons.ai/iwilltryalways" target="_blank">Catálogo</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Políticas</h5>
+      <ul>
+        <li><a href="#">Envios</a></li>
+        <li><a href="#">Pagamentos</a></li>
+        <li><a href="#">Sem devoluções</a></li>
+        <li><a href="#">Privacidade</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 IWTA · I Will Try Always</span>
+    <div class="pay-icons">
+      <span class="pay-tag">PIX</span>
+      <span class="pay-tag">VISA</span>
+      <span class="pay-tag">MASTER</span>
+      <span class="pay-tag">12X</span>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-product-name" id="modalName">—</div>
+    <div class="modal-price" id="modalPrice">R$ —</div>
+    <div>
+      <p style="font-size:.65rem;letter-spacing:.2em;color:var(--text-dim);margin-bottom:10px;">TAMANHO</p>
+      <div class="modal-sizes" id="modalSizes"></div>
+    </div>
+    <button class="modal-buy" onclick="buyNow()">Comprar via Instagram →</button>
+    <p class="modal-note">
+      ⚡ Pix ou cartão até 12x · Sem devoluções/reembolso<br>
+      Fale com a gente no Instagram para finalizar o pedido.
+    </p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Adicionado ao carrinho!</div>
+
+<script>
+// ── CURSOR ──
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.transform=`translate(${mx-5}px,${my-5}px)`;
+});
+(function animRing(){
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  ring.style.transform=`translate(${rx-18}px,${ry-18}px)`;
+  requestAnimationFrame(animRing);
+})();
+
+// ── PRODUCTS DATA ──
+const products = [
+  { id:1, name:'Hoodie Floral', brand:'IWTA', price:320, tag:'DESTAQUE', sizes:['P','M','G','GG'], placeholder:'placeholder-hoodie', cat:'hoodie' },
+  { id:2, name:'Camiseta Hellstar', brand:'Hellstar', price:280, original:350, tag:'SALE', sizes:['P','M','G'], placeholder:'placeholder-tshirt', cat:'tshirt' },
+  { id:3, name:'Tênis Balenciaga', brand:'Balenciaga', price:890, tag:'PRONTA ENTREGA', sizes:['39','40','41','42','43'], placeholder:'placeholder-shoes', cat:'shoes' },
+  { id:4, name:'Óculos IWTA', brand:'IWTA', price:180, tag:'NOVO', sizes:['ÚNICO'], placeholder:'placeholder-glasses', cat:'acessório' },
+  { id:5, name:'Hoodie Rosa', brand:'IWTA', price:340, tag:'PRONTA ENTREGA', sizes:['P','M','G','GG'], placeholder:'placeholder-pink', cat:'hoodie' },
+  { id:6, name:'Kit Adesivos', brand:'IWTA', price:45, tag:'NOVO', sizes:['KIT'], placeholder:'placeholder-sticker', cat:'acessório' },
+];
+
+let cartCount = 0;
+
+function renderProducts(){
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = products.map(p=>`
+    <div class="product-card" onclick="openModal(${p.id})">
+      <div class="img-placeholder ${p.placeholder}">
+        <span style="position:absolute;bottom:10px;left:10px;font-family:'Bebas Neue';font-size:1rem;color:rgba(255,255,255,.15);letter-spacing:.2em">${p.brand}</span>
+      </div>
+      <div class="product-overlay">
+        <div class="product-name">${p.name}</div>
+        <div class="product-brand">${p.brand.toUpperCase()}</div>
+        <div class="product-price">
+          ${p.original?`<span class="original">R$ ${p.original}</span>`:''}
+          R$ ${p.price}
+        </div>
+      </div>
+      ${p.tag?`<div class="product-tag">${p.tag}</div>`:''}
+      <button class="product-add" onclick="addCart(event,${p.id})">+</button>
+    </div>
+  `).join('');
+}
+renderProducts();
+
+// ── MODAL ──
+let currentProduct = null;
+function openModal(id){
+  const p = products.find(x=>x.id===id);
+  currentProduct = p;
+  document.getElementById('modalName').textContent = p.name;
+  document.getElementById('modalPrice').textContent = 'R$ ' + p.price;
+  document.getElementById('modalSizes').innerHTML = p.sizes.map((s,i)=>
+    `<button class="size-btn${i===0?' active':''}" onclick="selectSize(this)">${s}</button>`
+  ).join('');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); }
+function closeModalOutside(e){ if(e.target.id==='modalOverlay') closeModal(); }
+function selectSize(btn){
+  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function buyNow(){
+  closeModal();
+  window.open('https://www.instagram.com/iwilltryalways','_blank');
+}
+
+// ── CART ──
+function addCart(e,id){
+  e.stopPropagation();
+  cartCount++;
+  document.getElementById('cartCount').textContent = cartCount;
+  showToast();
+}
+function openCart(){
+  window.open('https://www.instagram.com/iwilltryalways','_blank');
+}
+function showToast(){
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+</script>
+</body>
+</html>
